@@ -1,0 +1,48 @@
+# Sparse Autoencoder LSTM
+
+Language model interpretability project by Kacper Jasiński.
+
+## Objective
+
+Find and name features of a character-level LSTM language model with a sparse autoencoder, and use zero ablation to test whether the model relies on them.
+
+## Technologies
+
+- Python 3.11
+- PyTorch — Sparse autoencoder
+- [hqml](https://github.com/Kacper-Jasinski/hybrid-quantum-language-models) — classical character-level LSTM language model
+
+## Project structure
+
+```text
+sparse-autoencoder-lstm/
+│
+├── src/
+│   └── saelstm/
+│
+└── pyproject.toml
+```
+
+## Installation
+
+```bash
+# Clone the repository
+git clone https://github.com/Kacper-Jasinski/sparse-autoencoder-lstm.git
+cd sparse-autoencoder-lstm
+
+# Create and activate a virtual environment
+python3.11 -m venv .venv
+source .venv/bin/activate     # Linux
+
+# Install PyTorch
+pip install torch --index-url https://download.pytorch.org/whl/cpu   # for CPU-only
+# pip install torch --index-url https://download.pytorch.org/whl/cu128 # CUDA 12.8 support
+
+# Install the package in editable mode
+pip install -e .
+```
+
+## Status
+
+Project setup completed
+
