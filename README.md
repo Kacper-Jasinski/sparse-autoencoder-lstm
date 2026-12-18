@@ -32,10 +32,11 @@ cd sparse-autoencoder-lstm
 
 # Create and activate a virtual environment
 python3.11 -m venv .venv
-source .venv/bin/activate     # Linux / macOS
+source .venv/bin/activate     # Linux
 
-# Install PyTorch with CUDA 12.8 support (skip --index-url for CPU-only)
-pip install torch --index-url https://download.pytorch.org/whl/cu128
+# Install PyTorch
+pip install torch --index-url https://download.pytorch.org/whl/cpu   # for CPU-only
+# pip install torch --index-url https://download.pytorch.org/whl/cu128 # CUDA 12.8 support
 
 # Install the package in editable mode
 pip install -e .
