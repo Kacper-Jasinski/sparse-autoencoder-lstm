@@ -1,13 +1,15 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-authors = [{name = "Kacper Jasiński", email = "kacper.pawel.jasinski@gmail.com"}]
 name = "sparse-autoencoder-lstm"
 version = "0.1.0"
+authors = [{name = "Kacper Jasiński", email = "kacper.pawel.jasinski@gmail.com"}]
 description = "Find and name features of a character-level LSTM language model with a sparse autoencoder, and use zero ablation to test whether the model relies on them."
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.11"
 keywords = ["interpretability", "sparse autoencoder", "lstm"]
 
@@ -15,6 +17,9 @@ dependencies = [
     "torch",
     "hybrid-quantum-language-models @ git+https://github.com/Kacper-Jasinski/hybrid-quantum-language-models.git@v1.0.0"
 ]
+
+[project.urls]
+Repository = "https://github.com/Kacper-Jasinski/sparse-autoencoder-lstm"
 
 [project.optional-dependencies]
 dev = [
