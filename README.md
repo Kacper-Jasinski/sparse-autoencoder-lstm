@@ -49,6 +49,7 @@ pip install -e .
 ## Running tests
 
 ```bash
+# Requires package installed with development tools
 pytest
 ```
 
