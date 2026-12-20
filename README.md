@@ -9,8 +9,8 @@ Find and name features of a character-level LSTM language model with a sparse au
 ## Technologies
 
 - Python 3.11
-- PyTorch — Sparse autoencoder
-- [hqml](https://github.com/Kacper-Jasinski/hybrid-quantum-language-models) — classical character-level LSTM language model
+- PyTorch — Sparse autoencoder.
+- [hqml](https://github.com/Kacper-Jasinski/hybrid-quantum-language-models) — Classical character-level LSTM language model.
 
 ## Project structure
 
@@ -19,6 +19,9 @@ sparse-autoencoder-lstm/
 │
 ├── src/
 │   └── saelstm/
+│
+├── tests/
+│   └── test_installation.py
 │
 └── pyproject.toml
 ```
@@ -40,9 +43,16 @@ pip install torch --index-url https://download.pytorch.org/whl/cpu   # for CPU-o
 
 # Install the package in editable mode
 pip install -e .
+# pip install -e ".[dev]"   # with development tools
+```
+
+## Running tests
+
+```bash
+# Requires package installed with development tools
+pytest
 ```
 
 ## Status
 
-Project setup completed
-
+Project setup and installation tests completed.
