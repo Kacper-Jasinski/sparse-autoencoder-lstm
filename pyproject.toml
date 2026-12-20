@@ -16,8 +16,17 @@ dependencies = [
     "hybrid-quantum-language-models @ git+https://github.com/Kacper-Jasinski/hybrid-quantum-language-models.git@v1.0.0"
 ]
 
+[project.optional-dependencies]
+dev = [
+    "pytest",
+]
+
 [tool.setuptools]
 package-dir = {"" = "src"}
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers"
