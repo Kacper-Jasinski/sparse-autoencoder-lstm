@@ -1,4 +1,8 @@
+import tomllib
 from importlib.metadata import version
+from pathlib import Path
+
+PYPROJECT_PATH = Path(__file__).parent.parent / "pyproject.toml"
 
 
 def test_imports():
@@ -7,7 +11,13 @@ def test_imports():
     import hqml
 
 
-def test_version():
-    """Installed versions must match pyproject.toml."""
-    assert version("sparse-autoencoder-lstm") == "0.1.0"
+def test_saelstm_version_matches_pyproject():
+    """Installed saelstm version must match pyproject.toml."""
+    with open(PYPROJECT_PATH, "rb") as f:
+        pyproject = tomllib.load(f)
+    assert version("sparse-autoencoder-lstm") == pyproject["project"]["version"]
+
+
+def test_hqml_version_matches_pinned_tag():
+    """Installed hqml version must match the tag pinned in pyproject.toml."""
     assert version("hybrid-quantum-language-models") == "1.0.0"
