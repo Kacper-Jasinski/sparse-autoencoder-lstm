@@ -4,6 +4,7 @@ from saelstm.synthetic import (
     make_directions,
     sample_active_counts,
     make_active_mask,
+    sample_weights
 )
 
 
@@ -11,7 +12,11 @@ def test_make_directions_shape():
     """Each feature must be one row with n_dimensions columns."""
     generator = torch.Generator().manual_seed(0)
 
-    F = make_directions(n_features=5, n_dimensions=3, generator=generator)
+    F = make_directions(
+        n_features=5,
+        n_dimensions=3,
+        generator=generator
+    )
 
     assert F.shape == (5, 3)
 
@@ -20,7 +25,11 @@ def test_make_directions_unit_length():
     """Each feature direction must have unit length."""
     generator = torch.Generator().manual_seed(0)
 
-    F = make_directions(n_features=5, n_dimensions=3, generator=generator)
+    F = make_directions(
+        n_features=5,
+        n_dimensions=3,
+        generator=generator
+    )
 
     lengths = torch.linalg.vector_norm(F, dim=1)
     torch.testing.assert_close(lengths, torch.ones(5))
@@ -50,7 +59,27 @@ def test_make_active_mask_matches_counts():
     mask = make_active_mask(
         counts=counts,
         n_features=5,
-        generator=generator)
+        generator=generator
+    )
 
     assert mask.shape == (4, 5)
     assert mask.sum(dim=1).tolist() == counts.tolist()
+
+
+def test_sample_weights_positive_only_where_active():
+    """Active features must have positive weights, all others must be zero."""
+
+    generator = torch.Generator().manual_seed(0)
+    mask = torch.tensor([
+        [True, False, True],
+        [False, True, True],
+    ])
+
+    C = sample_weights(
+        mask=mask,
+        generator=generator
+    )
+
+    assert C.shape == mask.shape
+    assert (C[mask] > 0).all()
+    assert (C[~mask] == 0).all()

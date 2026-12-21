@@ -58,3 +58,14 @@ def make_active_mask(
     scores = torch.rand(len(counts), n_features, generator=generator)
     order = scores.argsort(dim=1)
     return order < counts.unsqueeze(1)
+
+
+def sample_weights(
+    mask: Tensor,
+    generator: torch.Generator
+) -> Tensor:
+    """Return weights in (0, 1] for active features and 0 for inactive features, shape (n_samples, n_features)."""
+
+    # torch.rand returns values in [0, 1), so flip to get (0, 1]
+    weights = 1 - torch.rand(mask.shape, generator=generator)
+    return weights * mask
