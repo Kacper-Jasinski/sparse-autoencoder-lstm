@@ -56,8 +56,11 @@ def make_active_mask(
     """Return a boolean mask of active features, shape (n_samples, n_features)."""
 
     scores = torch.rand(len(counts), n_features, generator=generator)
-    order = scores.argsort(dim=1)
-    return order < counts.unsqueeze(1)
+
+    # Each row is a random permutation of 0..n_features-1,
+    # so exactly counts[i] values in row i are below counts[i].
+    permutation = scores.argsort(dim=1)
+    return permutation < counts.unsqueeze(1)
 
 
 def sample_weights(
