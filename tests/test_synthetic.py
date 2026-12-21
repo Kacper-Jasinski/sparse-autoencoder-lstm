@@ -87,7 +87,7 @@ def test_sample_weights_positive_only_where_active():
 
 
 def test_generate_synthetic_data_shapes():
-    """ F, C and X must have the correct shapes."""
+    """F, C and X must have the correct shapes."""
 
     data = generate_synthetic_data(
         n_features=5,
@@ -111,3 +111,49 @@ def test_generate_synthetic_data_x_is_weighted_sum_of_features():
 
     expected = sum(data.C[0, i] * data.F[i] for i in range(data.F.shape[0]))
     torch.testing.assert_close(data.X[0], expected)
+
+
+def test_generate_synthetic_data_same_seed_gives_same_data():
+    """The same seed must give identical data."""
+
+    data1 = generate_synthetic_data(
+        n_samples=10,
+        seed=1
+    )
+
+    data2 = generate_synthetic_data(
+        n_samples=10,
+        seed=1
+    )
+
+    assert torch.equal(data1.F, data2.F)
+    assert torch.equal(data1.C, data2.C)
+    assert torch.equal(data1.X, data2.X)
+
+
+def test_generate_synthetic_data_different_seed_gives_different_data():
+    """Different seeds must give different data."""
+
+    data1 = generate_synthetic_data(
+        n_samples=10,
+        seed=1
+    )
+
+    data2 = generate_synthetic_data(
+        n_samples=10,
+        seed=2
+    )
+
+    assert not torch.equal(data1.X, data2.X)
+
+
+def test_generate_synthetic_data_keeps_global_rng_state():
+    """Generating data must not change the global random generator state."""
+
+    state_before = torch.get_rng_state()
+
+    generate_synthetic_data(
+        n_samples=10,
+    )
+
+    assert torch.equal(torch.get_rng_state(), state_before)
