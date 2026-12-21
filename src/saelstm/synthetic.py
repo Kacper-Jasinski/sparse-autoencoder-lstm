@@ -64,7 +64,10 @@ def sample_weights(
     mask: Tensor,
     generator: torch.Generator
 ) -> Tensor:
-    """Return weights in (0, 1] for active features and 0 for inactive features, shape (n_samples, n_features)."""
+    """Return feature weights, shape (n_samples, n_features).
+
+    Weights are in (0, 1] for active features and 0 for inactive ones.
+    """
 
     # torch.rand returns values in [0, 1), so flip to get (0, 1]
     weights = 1 - torch.rand(mask.shape, generator=generator)
@@ -91,7 +94,7 @@ def generate_synthetic_data(
         seed: Seed of the local random generator for reproducibility.
 
     Returns:
-        SyntheticData: Named tuple containing feature directions F, sparse weights C, and samples X = C @ F.
+        Feature directions F, sparse weights C, and samples X = C @ F.
     """
 
     generator = torch.Generator().manual_seed(seed)
