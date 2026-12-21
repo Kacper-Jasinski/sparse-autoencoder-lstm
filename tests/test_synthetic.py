@@ -1,6 +1,10 @@
 import torch
 
-from saelstm.synthetic import make_directions, sample_active_counts
+from saelstm.synthetic import (
+    make_directions,
+    sample_active_counts,
+    make_active_mask,
+)
 
 
 def test_make_directions_shape():
@@ -35,3 +39,18 @@ def test_sample_active_counts_range():
 
     assert counts.shape == (1000,)
     assert counts.unique().tolist() == [2, 3, 4]
+
+
+def test_make_active_mask_matches_counts():
+    """Each sample must have exactly the requested number of active features."""
+
+    generator = torch.Generator().manual_seed(0)
+    counts = torch.tensor([2, 3, 2, 3])
+
+    mask = make_active_mask(
+        counts=counts,
+        n_features=5,
+        generator=generator)
+
+    assert mask.shape == (4, 5)
+    assert mask.sum(dim=1).tolist() == counts.tolist()

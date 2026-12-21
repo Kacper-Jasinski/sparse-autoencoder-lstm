@@ -46,3 +46,15 @@ def sample_active_counts(
         size=(n_samples,),
         generator=generator
     )
+
+
+def make_active_mask(
+    counts: Tensor,
+    n_features: int,
+    generator: torch.Generator
+) -> Tensor:
+    """Return a boolean mask of active features, shape (n_samples, n_features)."""
+
+    scores = torch.rand(len(counts), n_features, generator=generator)
+    order = scores.argsort(dim=1)
+    return order < counts.unsqueeze(1)
