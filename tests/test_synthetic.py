@@ -1,3 +1,4 @@
+import pytest
 import torch
 
 from saelstm.synthetic import (
@@ -144,6 +145,8 @@ def test_generate_synthetic_data_different_seed_gives_different_data():
         seed=2
     )
 
+    assert not torch.equal(data1.F, data2.F)
+    assert not torch.equal(data1.C, data2.C)
     assert not torch.equal(data1.X, data2.X)
 
 
@@ -157,3 +160,20 @@ def test_generate_synthetic_data_keeps_global_rng_state():
     )
 
     assert torch.equal(torch.get_rng_state(), state_before)
+
+
+@pytest.mark.parametrize(
+    "invalid_params",
+    [
+        {"min_active": 0},
+        {"min_active": 5, "max_active": 2},
+        {"max_active": 21},
+        {"n_samples": 0},
+        {"n_dimensions": 0},
+    ],
+)
+def test_generate_synthetic_data_rejects_invalid_params(invalid_params):
+    """Invalid parameters must raise a ValueError."""
+
+    with pytest.raises(ValueError):
+        generate_synthetic_data(**invalid_params)

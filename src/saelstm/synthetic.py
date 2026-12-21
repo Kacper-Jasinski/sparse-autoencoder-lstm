@@ -95,7 +95,21 @@ def generate_synthetic_data(
 
     Returns:
         Feature directions F, sparse weights C, and samples X = C @ F.
+
+    Raises:
+        ValueError: If any size or active feature range is invalid.
     """
+
+    if n_samples < 1 or n_dimensions < 1:
+        raise ValueError(
+            "n_samples and n_dimensions must be positive integers, "
+            f"got n_samples={n_samples}, n_dimensions={n_dimensions}"
+        )
+    if not 1 <= min_active <= max_active <= n_features:
+        raise ValueError(
+            "expected 1 <= min_active <= max_active <= n_features, "
+            f"got min_active={min_active}, max_active={max_active}, n_features={n_features}"
+        )
 
     generator = torch.Generator().manual_seed(seed)
 
