@@ -30,3 +30,19 @@ def make_directions(
 
     directions = torch.randn(n_features, n_dimensions, generator=generator)
     return normalize(directions, dim=1)
+
+
+def sample_active_counts(
+    n_samples: int,
+    min_active: int,
+    max_active: int,
+    generator: torch.Generator
+) -> Tensor:
+    """Return the number of active features per sample, shape (n_samples,)."""
+
+    return torch.randint(
+        min_active,
+        max_active + 1,
+        size=(n_samples,),
+        generator=generator
+    )
