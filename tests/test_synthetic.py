@@ -4,7 +4,8 @@ from saelstm.synthetic import (
     make_directions,
     sample_active_counts,
     make_active_mask,
-    sample_weights
+    sample_weights,
+    generate_synthetic_data,
 )
 
 
@@ -83,3 +84,30 @@ def test_sample_weights_positive_only_where_active():
     assert C.shape == mask.shape
     assert (C[mask] > 0).all()
     assert (C[~mask] == 0).all()
+
+
+def test_generate_synthetic_data_shapes():
+    """ F, C and X must have the correct shapes."""
+
+    data = generate_synthetic_data(
+        n_features=5,
+        n_dimensions=3,
+        n_samples=10
+    )
+
+    assert data.F.shape == (5, 3)
+    assert data.C.shape == (10, 5)
+    assert data.X.shape == (10, 3)
+
+
+def test_generate_synthetic_data_x_is_weighted_sum_of_features():
+    """Each sample must be a weighted sum of the feature directions."""
+
+    data = generate_synthetic_data(
+        n_features=5,
+        n_dimensions=3,
+        n_samples=10
+    )
+
+    expected = sum(data.C[0, i] * data.F[i] for i in range(data.F.shape[0]))
+    torch.testing.assert_close(data.X[0], expected)

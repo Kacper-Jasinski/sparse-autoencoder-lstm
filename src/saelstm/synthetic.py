@@ -69,3 +69,55 @@ def sample_weights(
     # torch.rand returns values in [0, 1), so flip to get (0, 1]
     weights = 1 - torch.rand(mask.shape, generator=generator)
     return weights * mask
+
+
+def generate_synthetic_data(
+    *,
+    n_features: int = 20,
+    n_dimensions: int = 8,
+    n_samples: int = 10_000,
+    min_active: int = 2,
+    max_active: int = 3,
+    seed: int = 0,
+) -> SyntheticData:
+    """Generate samples that are sparse combinations of known features.
+
+    Args:
+        n_features: Number of feature directions.
+        n_dimensions: Length of each feature direction.
+        n_samples: Number of samples to generate.
+        min_active: Minimum number of active features per sample.
+        max_active: Maximum number of active features per sample, inclusive.
+        seed: Seed of the local random generator for reproducibility.
+
+    Returns:
+        SyntheticData: Named tuple containing feature directions F, sparse weights C, and samples X = C @ F.
+    """
+
+    generator = torch.Generator().manual_seed(seed)
+
+    F = make_directions(
+        n_features=n_features,
+        n_dimensions=n_dimensions,
+        generator=generator
+    )
+
+    counts = sample_active_counts(
+        n_samples=n_samples,
+        min_active=min_active,
+        max_active=max_active,
+        generator=generator
+    )
+
+    mask = make_active_mask(
+        counts=counts,
+        n_features=n_features,
+        generator=generator
+    )
+
+    C = sample_weights(
+        mask=mask,
+        generator=generator
+    )
+
+    return SyntheticData(F=F, C=C, X=C @ F)
