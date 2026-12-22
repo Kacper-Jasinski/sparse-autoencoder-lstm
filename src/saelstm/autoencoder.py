@@ -23,7 +23,7 @@ class SparseAutoencoder(nn.Module):
     """Sparse autoencoder that finds features in its input.
 
     Encodes each input sample into a sparse, non-negative code h,
-    then decodes the input from h.
+    then reconstructs the input from h.
 
     Args:
         n_dimensions: Number of values in each input sample.
@@ -64,7 +64,7 @@ class SparseAutoencoder(nn.Module):
         self,
         x: Tensor,
     ) -> SparseAutoencoderOutput:
-        """Encode x into the code h and decode x from h.
+        """Encode x into the code h and reconstruct x from h.
 
         Args:
             x: Input samples, shape (n_samples, n_dimensions).
@@ -77,3 +77,37 @@ class SparseAutoencoder(nn.Module):
         x_hat = self.decoder(h)
 
         return SparseAutoencoderOutput(h=h, x_hat=x_hat)
+
+
+def sparse_autoencoder_loss(
+    *,
+    x: Tensor,
+    output: SparseAutoencoderOutput,
+    l1_coefficient: float,
+) -> Tensor:
+    """Return the sparse autoencoder loss.
+
+    The loss is the squared reconstruction error plus l1_coefficient
+    times the L1 norm of h. Both parts are summed within each sample
+    and averaged over samples.
+
+    Args:
+        x: Input samples, shape (n_samples, n_dimensions).
+        output: Model output for x.
+        l1_coefficient: Weight of the sparsity penalty.
+
+    Returns:
+        The loss as a tensor with a single value, shape ().
+    """
+
+    squared_error = (x - output.x_hat) ** 2
+    error_per_sample = squared_error.sum(dim=1)
+    reconstruction_loss = error_per_sample.mean()
+
+    l1_per_sample = output.h.abs().sum(dim=1)
+    l1_norm = l1_per_sample.mean()
+    l1_loss = l1_coefficient * l1_norm
+
+    loss = reconstruction_loss + l1_loss
+
+    return loss
