@@ -5,6 +5,7 @@ from typing import NamedTuple
 import torch
 from torch import nn
 from torch import Tensor
+from torch.nn.functional import normalize
 
 
 class SparseAutoencoderOutput(NamedTuple):
@@ -78,6 +79,17 @@ class SparseAutoencoder(nn.Module):
 
         return SparseAutoencoderOutput(h=h, x_hat=x_hat)
 
+    def normalize_decoder(self) -> None:
+        """Rescale each column of the decoder weight to length 1.
+
+        Without this, the model could make h smaller and the decoder weight
+        larger, which lowers the L1 penalty without making h sparser.
+        """
+
+        with torch.no_grad():
+            normalized_weight = normalize(self.decoder.weight, dim=0)
+            self.decoder.weight.copy_(normalized_weight)
+
 
 def sparse_autoencoder_loss(
     *,
@@ -100,13 +112,13 @@ def sparse_autoencoder_loss(
         The loss as a tensor with a single value, shape ().
     """
 
-    squared_error = (x - output.x_hat) ** 2
-    error_per_sample = squared_error.sum(dim=1)
-    reconstruction_loss = error_per_sample.mean()
+    squared_error = (x - output.x_hat) ** 2  # (n_samples, n_dimensions)
+    error_per_sample = squared_error.sum(dim=1)  # (n_samples,)
+    reconstruction_loss = error_per_sample.mean()  # ()
 
-    l1_per_sample = output.h.abs().sum(dim=1)
-    l1_norm = l1_per_sample.mean()
-    l1_loss = l1_coefficient * l1_norm
+    l1_per_sample = output.h.abs().sum(dim=1)  # (n_samples,)
+    l1_norm = l1_per_sample.mean()  # ()
+    l1_loss = l1_coefficient * l1_norm  # ()
 
     loss = reconstruction_loss + l1_loss
 
