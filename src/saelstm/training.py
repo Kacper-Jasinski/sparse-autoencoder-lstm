@@ -5,6 +5,7 @@ from torch import Tensor
 
 from saelstm.autoencoder import (
     SparseAutoencoder,
+    SparseAutoencoderLoss,
     sparse_autoencoder_loss,
 )
 
@@ -30,18 +31,18 @@ def train_step(
     optimizer: torch.optim.Optimizer,
     x: Tensor,
     l1_coefficient: float,
-) -> Tensor:
-    """Update the model once on one batch and return the loss."""
+) -> SparseAutoencoderLoss:
+    """Update the model once on one batch and return its loss with both parts."""
 
     output = model(x)
     optimizer.zero_grad()
-    loss = sparse_autoencoder_loss(
+    losses = sparse_autoencoder_loss(
         x=x,
         output=output,
         l1_coefficient=l1_coefficient,
     )
-    loss.backward()
+    losses.total_loss.backward()
     optimizer.step()
     model.normalize_decoder()
 
-    return loss
+    return losses
