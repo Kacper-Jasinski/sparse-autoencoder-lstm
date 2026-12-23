@@ -1,4 +1,4 @@
-"""Sparse Autoencoder for LSTM."""
+"""Sparse autoencoder model and its loss function."""
 
 from typing import NamedTuple
 
