@@ -54,7 +54,7 @@ def test_sparse_autoencoder_loss_matches_manual_computation():
     """The loss must match a value computed by hand."""
 
     x = torch.tensor([[1.0, 2.0, 0.0], [0.0, 1.0, 1.0]])
-    x_hat = torch.zeros(2, 3)
+    x_hat = torch.tensor([[1.0, 0.0, 0.0], [0.0, 0.0, 1.0]])
     h = torch.tensor([[1.0, 0.0, 2.0, 0.0], [0.0, 0.0, 0.0, 3.0]])
     output = SparseAutoencoderOutput(h=h, x_hat=x_hat)
 
@@ -64,8 +64,8 @@ def test_sparse_autoencoder_loss_matches_manual_computation():
         l1_coefficient=0.5,
     )
 
-    # reconstruction 3.5 + 0.5 * L1 3 = 5.0
-    torch.testing.assert_close(loss, torch.tensor(5.0))
+    # reconstruction 2.5 + 0.5 * L1 3 = 4.0
+    torch.testing.assert_close(loss, torch.tensor(4.0))
 
 
 def test_normalize_decoder_gives_unit_length_columns():
