@@ -33,6 +33,7 @@ def test_training_lowers_loss():
     train_sparse_autoencoder(
         model=model,
         X=X,
+        l1_coefficient=l1_coefficient,
         n_epochs=5,
     )
 
@@ -44,3 +45,33 @@ def test_training_lowers_loss():
 
     assert loss_after < loss_before
 
+
+def test_training_keeps_unit_length_decoder_columns():
+    """Each decoder column must have unit length after training."""
+
+    torch.manual_seed(0)
+    n_dimensions = 8
+    n_features = 20
+    l1_coefficient = 0.3
+
+    X = generate_synthetic_data(
+        n_features=n_features,
+        n_dimensions=n_dimensions,
+        n_samples=500,
+    ).X
+
+    model = SparseAutoencoder(
+        n_dimensions=n_dimensions,
+        n_features=n_features,
+    )
+
+    train_sparse_autoencoder(
+        model=model,
+        X=X,
+        l1_coefficient=l1_coefficient,
+        n_epochs=5,
+    )
+
+    column_lengths = torch.linalg.vector_norm(model.decoder.weight, dim=0)
+
+    torch.testing.assert_close(column_lengths, torch.ones(n_features))
