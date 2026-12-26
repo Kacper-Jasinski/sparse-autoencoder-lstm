@@ -1,5 +1,6 @@
 import copy
 
+import pytest
 import torch
 
 from saelstm.autoencoder import SparseAutoencoder, sparse_autoencoder_loss
@@ -192,3 +193,37 @@ def test_train_sparse_autoencoder_keeps_global_rng_state():
     )
 
     assert torch.equal(torch.get_rng_state(), state_before)
+
+
+@pytest.mark.parametrize(
+    "invalid_params",
+    [
+        {"n_epochs": 0},
+        {"batch_size": 0},
+        {"learning_rate": 0.0},
+        {"l1_coefficient": -0.1},
+    ],
+)
+def test_train_sparse_autoencoder_rejects_invalid_params(invalid_params):
+    """Invalid parameters must raise a ValueError."""
+
+    n_dimensions = 8
+    n_features = 20
+
+    X = generate_synthetic_data(
+        n_features=n_features,
+        n_dimensions=n_dimensions,
+        n_samples=10,
+    ).X
+
+    model = SparseAutoencoder(
+        n_dimensions=n_dimensions,
+        n_features=n_features,
+    )
+
+    with pytest.raises(ValueError):
+        train_sparse_autoencoder(
+            model=model,
+            X=X,
+            **invalid_params,
+        )
