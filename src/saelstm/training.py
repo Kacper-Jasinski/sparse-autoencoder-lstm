@@ -1,0 +1,172 @@
+"""Training of the sparse autoencoder."""
+
+from typing import NamedTuple
+
+import torch
+from torch import Tensor
+
+from saelstm.autoencoder import (
+    SparseAutoencoder,
+    SparseAutoencoderLoss,
+    sparse_autoencoder_loss,
+)
+
+
+class EpochMetrics(NamedTuple):
+    """Losses averaged over all samples in one epoch.
+
+    Attributes:
+        reconstruction_loss: Mean squared reconstruction error per sample.
+        l1_norm: Mean L1 norm of h per sample, without l1_coefficient.
+    """
+
+    reconstruction_loss: float
+    l1_norm: float
+
+
+def make_batches(
+    *,
+    X: Tensor,
+    batch_size: int,
+    generator: torch.Generator,
+) -> tuple[Tensor, ...]:
+    """Return the samples in random order, split into batches."""
+
+    order = torch.randperm(X.shape[0], generator=generator)
+    X_shuffled = X[order]
+    batches = torch.split(X_shuffled, batch_size)
+
+    return batches
+
+
+def train_step(
+    *,
+    model: SparseAutoencoder,
+    optimizer: torch.optim.Optimizer,
+    batch: Tensor,
+    l1_coefficient: float,
+) -> SparseAutoencoderLoss:
+    """Update the model once on one batch and return its loss with both parts."""
+
+    output = model(batch)
+    optimizer.zero_grad()
+    losses = sparse_autoencoder_loss(
+        x=batch,
+        output=output,
+        l1_coefficient=l1_coefficient,
+    )
+    losses.total_loss.backward()
+    optimizer.step()
+    model.normalize_decoder()
+
+    return losses
+
+
+def train_epoch(
+    *,
+    model: SparseAutoencoder,
+    optimizer: torch.optim.Optimizer,
+    X: Tensor,
+    batch_size: int,
+    l1_coefficient: float,
+    generator: torch.Generator,
+) -> EpochMetrics:
+    """Train the model on every sample once and return the average losses."""
+
+    reconstruction_sum = 0.0
+    l1_sum = 0.0
+
+    batches = make_batches(
+        X=X,
+        batch_size=batch_size,
+        generator=generator,
+    )
+
+    for batch in batches:
+        losses = train_step(
+            model=model,
+            optimizer=optimizer,
+            batch=batch,
+            l1_coefficient=l1_coefficient,
+        )
+
+        # Losses are batch means and the last batch can be smaller,
+        # so weight each one by the number of samples in the batch.
+        reconstruction_sum += losses.reconstruction_loss.item() * len(batch)
+        l1_sum += losses.l1_norm.item() * len(batch)
+
+    return EpochMetrics(
+        reconstruction_loss=reconstruction_sum / len(X),
+        l1_norm=l1_sum / len(X),
+    )
+
+
+def train_sparse_autoencoder(
+    *,
+    model: SparseAutoencoder,
+    X: Tensor,
+    l1_coefficient: float = 0.3,
+    learning_rate: float = 0.01,
+    n_epochs: int = 60,
+    batch_size: int = 256,
+    seed: int = 0,
+) -> list[EpochMetrics]:
+    """Train a sparse autoencoder with the Adam optimizer.
+
+    The model is changed in place. Decoder columns are rescaled to
+    unit length before training and after every optimizer step.
+
+    Args:
+        model: Sparse autoencoder to train.
+        X: Training samples, shape (n_samples, n_dimensions).
+        l1_coefficient: Weight of the sparsity penalty.
+        learning_rate: Step size of the optimizer.
+        n_epochs: Number of passes over all samples.
+        batch_size: Number of samples in one batch. The last batch
+            can be smaller.
+        seed: Seed of the local random generator that shuffles the samples.
+            It does not affect the initial model weights.
+
+    Returns:
+        Metrics of each epoch, in training order.
+
+    Raises:
+        ValueError: If n_epochs, batch_size, learning_rate or
+            l1_coefficient is invalid.
+    """
+
+    if n_epochs < 1 or batch_size < 1:
+        raise ValueError(
+            "n_epochs and batch_size must be positive integers. "
+            f"Got n_epochs={n_epochs}, batch_size={batch_size}"
+        )
+
+    if learning_rate <= 0:
+        raise ValueError(
+            "learning_rate must be positive. "
+            f"Got learning_rate={learning_rate}"
+        )
+
+    if l1_coefficient < 0:
+        raise ValueError(
+            "l1_coefficient must be non-negative. "
+            f"Got l1_coefficient={l1_coefficient}"
+        )
+
+    generator = torch.Generator().manual_seed(seed)
+    optimizer = torch.optim.Adam(model.parameters(), lr=learning_rate)
+    history = []
+    model.normalize_decoder()
+
+    for _ in range(n_epochs):
+        metrics = train_epoch(
+            model=model,
+            optimizer=optimizer,
+            X=X,
+            batch_size=batch_size,
+            l1_coefficient=l1_coefficient,
+            generator=generator,
+        )
+        history.append(metrics)
+
+    return history

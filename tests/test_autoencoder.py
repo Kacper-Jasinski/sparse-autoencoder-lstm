@@ -58,14 +58,16 @@ def test_sparse_autoencoder_loss_matches_manual_computation():
     h = torch.tensor([[1.0, 0.0, 2.0, 0.0], [0.0, 0.0, 0.0, 3.0]])
     output = SparseAutoencoderOutput(h=h, x_hat=x_hat)
 
-    loss = sparse_autoencoder_loss(
+    losses = sparse_autoencoder_loss(
         x=x,
         output=output,
         l1_coefficient=0.5,
     )
 
     # reconstruction 2.5 + 0.5 * L1 3 = 4.0
-    torch.testing.assert_close(loss, torch.tensor(4.0))
+    torch.testing.assert_close(losses.total_loss, torch.tensor(4.0))
+    torch.testing.assert_close(losses.reconstruction_loss, torch.tensor(2.5))
+    torch.testing.assert_close(losses.l1_norm, torch.tensor(3.0))
 
 
 def test_normalize_decoder_gives_unit_length_columns():
