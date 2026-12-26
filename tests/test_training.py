@@ -119,3 +119,46 @@ def test_train_sparse_autoencoder_same_seed_gives_same_weights():
 
     assert torch.equal(model1.encoder.weight, model2.encoder.weight)
     assert torch.equal(model1.decoder.weight, model2.decoder.weight)
+
+
+def test_train_sparse_autoencoder_different_seed_gives_different_weights():
+    """Different seeds must give different weights."""
+
+    torch.manual_seed(0)
+    n_dimensions = 8
+    n_features = 20
+    l1_coefficient = 0.3
+    seed1 = 1
+    seed2 = 2
+
+    X = generate_synthetic_data(
+        n_features=n_features,
+        n_dimensions=n_dimensions,
+        n_samples=500,
+    ).X
+
+    model1 = SparseAutoencoder(
+        n_dimensions=n_dimensions,
+        n_features=n_features,
+    )
+
+    model2 = copy.deepcopy(model1)
+
+    train_sparse_autoencoder(
+        model=model1,
+        X=X,
+        l1_coefficient=l1_coefficient,
+        n_epochs=5,
+        seed=seed1,
+    )
+
+    train_sparse_autoencoder(
+        model=model2,
+        X=X,
+        l1_coefficient=l1_coefficient,
+        n_epochs=5,
+        seed=seed2,
+    )
+
+    assert not torch.equal(model1.encoder.weight, model2.encoder.weight)
+    assert not torch.equal(model1.decoder.weight, model2.decoder.weight)
