@@ -260,6 +260,7 @@ def test_train_sparse_autoencoder_history_matches_loss_on_all_samples():
         learning_rate=learning_rate,
     )
 
+    # Must stay after training, so the decoder is normalized first
     losses = sparse_autoencoder_loss(
         x=X,
         output=model(X),
