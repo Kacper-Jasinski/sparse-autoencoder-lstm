@@ -162,3 +162,33 @@ def test_train_sparse_autoencoder_different_seed_gives_different_weights():
 
     assert not torch.equal(model1.encoder.weight, model2.encoder.weight)
     assert not torch.equal(model1.decoder.weight, model2.decoder.weight)
+
+
+def test_train_sparse_autoencoder_keeps_global_rng_state():
+    """Training must not change the global random generator state."""
+
+    n_dimensions = 8
+    n_features = 20
+    l1_coefficient = 0.3
+
+    X = generate_synthetic_data(
+        n_features=n_features,
+        n_dimensions=n_dimensions,
+        n_samples=500,
+    ).X
+
+    model = SparseAutoencoder(
+        n_dimensions=n_dimensions,
+        n_features=n_features,
+    )
+
+    state_before = torch.get_rng_state()
+
+    train_sparse_autoencoder(
+        model=model,
+        X=X,
+        l1_coefficient=l1_coefficient,
+        n_epochs=5,
+    )
+
+    assert torch.equal(torch.get_rng_state(), state_before)
