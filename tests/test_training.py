@@ -227,3 +227,45 @@ def test_train_sparse_autoencoder_rejects_invalid_params(invalid_params):
             X=X,
             **invalid_params,
         )
+
+
+def test_train_sparse_autoencoder_history_matches_loss_on_all_samples():
+    """The history must match the losses computed on all samples at once."""
+
+    torch.manual_seed(0)
+    n_dimensions = 8
+    n_features = 20
+    l1_coefficient = 0.3
+    learning_rate = 1e-12
+    n_epochs = 5
+    batch_size = 4
+
+    X = generate_synthetic_data(
+        n_features=n_features,
+        n_dimensions=n_dimensions,
+        n_samples=10,
+    ).X
+
+    model = SparseAutoencoder(
+        n_dimensions=n_dimensions,
+        n_features=n_features,
+    )
+
+    history = train_sparse_autoencoder(
+        model=model,
+        X=X,
+        l1_coefficient=l1_coefficient,
+        n_epochs=n_epochs,
+        batch_size=batch_size,
+        learning_rate=learning_rate,
+    )
+
+    losses = sparse_autoencoder_loss(
+        x=X,
+        output=model(X),
+        l1_coefficient=l1_coefficient,
+    )
+
+    assert len(history) == n_epochs
+    torch.testing.assert_close(torch.tensor(history[0].reconstruction_loss), losses.reconstruction_loss)
+    torch.testing.assert_close(torch.tensor(history[0].l1_norm), losses.l1_norm)
