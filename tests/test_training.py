@@ -338,25 +338,25 @@ def test_train_sparse_autoencoder_larger_l1_coefficient_lowers_l1_norm():
         n_samples=500,
     ).X
 
-    model1 = SparseAutoencoder(
+    model_large_l1 = SparseAutoencoder(
         n_dimensions=n_dimensions,
         n_features=n_features,
     )
 
-    model2 = copy.deepcopy(model1)
+    model_small_l1 = copy.deepcopy(model_large_l1)
 
-    history_large = train_sparse_autoencoder(
-        model=model1,
+    history_large_l1 = train_sparse_autoencoder(
+        model=model_large_l1,
         X=X,
         l1_coefficient=l1_coefficient_large,
         n_epochs=5,
     )
 
-    history_small = train_sparse_autoencoder(
-        model=model2,
+    history_small_l1 = train_sparse_autoencoder(
+        model=model_small_l1,
         X=X,
         l1_coefficient=l1_coefficient_small,
         n_epochs=5,
     )
 
-    assert history_large[-1].l1_norm < history_small[-1].l1_norm
+    assert history_large_l1[-1].l1_norm < history_small_l1[-1].l1_norm
