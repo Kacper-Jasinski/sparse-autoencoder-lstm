@@ -3,9 +3,15 @@ import copy
 import pytest
 import torch
 
-from saelstm.autoencoder import SparseAutoencoder, sparse_autoencoder_loss
+from saelstm.autoencoder import (
+    SparseAutoencoder,
+    sparse_autoencoder_loss,
+)
 from saelstm.synthetic import generate_synthetic_data
-from saelstm.training import train_sparse_autoencoder
+from saelstm.training import (
+    train_sparse_autoencoder,
+    train_step,
+)
 
 
 def test_train_sparse_autoencoder_lowers_loss():
@@ -270,3 +276,87 @@ def test_train_sparse_autoencoder_history_matches_loss_on_all_samples():
     assert len(history) == n_epochs
     torch.testing.assert_close(torch.tensor(history[0].reconstruction_loss), losses.reconstruction_loss)
     torch.testing.assert_close(torch.tensor(history[0].l1_norm), losses.l1_norm)
+
+
+def test_train_step_clears_old_gradients():
+    """Each step must clear the gradients left by the previous step."""
+
+    torch.manual_seed(0)
+    n_dimensions = 8
+    n_features = 20
+    l1_coefficient = 0.3
+    learning_rate = 1e-12
+
+    X = generate_synthetic_data(
+        n_features=n_features,
+        n_dimensions=n_dimensions,
+        n_samples=10,
+    ).X
+
+    model = SparseAutoencoder(
+        n_dimensions=n_dimensions,
+        n_features=n_features,
+    )
+
+    optimizer = torch.optim.Adam(model.parameters(), lr=learning_rate)
+
+    # train_step normalizes the decoder only after the update, so without
+    # this line the two steps would use different decoder weights
+    model.normalize_decoder()
+
+    train_step(
+        model=model,
+        optimizer=optimizer,
+        batch=X,
+        l1_coefficient=l1_coefficient,
+    )
+    first_gradient = model.encoder.weight.grad.clone()
+
+    train_step(
+        model=model,
+        optimizer=optimizer,
+        batch=X,
+        l1_coefficient=l1_coefficient,
+    )
+    second_gradient = model.encoder.weight.grad
+
+    torch.testing.assert_close(second_gradient, first_gradient)
+
+
+def test_train_sparse_autoencoder_larger_l1_coefficient_lowers_l1_norm():
+    """A larger l1_coefficient must give a smaller L1 norm of h."""
+
+    torch.manual_seed(0)
+    n_dimensions = 8
+    n_features = 20
+    l1_coefficient_large = 1.0
+    l1_coefficient_small = 0.1
+
+    X = generate_synthetic_data(
+        n_features=n_features,
+        n_dimensions=n_dimensions,
+        n_samples=500,
+    ).X
+
+    model_large_l1 = SparseAutoencoder(
+        n_dimensions=n_dimensions,
+        n_features=n_features,
+    )
+
+    model_small_l1 = copy.deepcopy(model_large_l1)
+
+    history_large_l1 = train_sparse_autoencoder(
+        model=model_large_l1,
+        X=X,
+        l1_coefficient=l1_coefficient_large,
+        n_epochs=5,
+    )
+
+    history_small_l1 = train_sparse_autoencoder(
+        model=model_small_l1,
+        X=X,
+        l1_coefficient=l1_coefficient_small,
+        n_epochs=5,
+    )
+
+    assert history_large_l1[-1].l1_norm < history_small_l1[-1].l1_norm
