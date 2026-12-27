@@ -321,3 +321,42 @@ def test_train_step_clears_old_gradients():
     second_gradient = model.encoder.weight.grad
 
     torch.testing.assert_close(second_gradient, first_gradient)
+
+
+def test_train_sparse_autoencoder_larger_l1_coefficient_lowers_l1_norm():
+    """A larger l1_coefficient must give a smaller L1 norm of h."""
+
+    torch.manual_seed(0)
+    n_dimensions = 8
+    n_features = 20
+    l1_coefficient_large = 1.0
+    l1_coefficient_small = 0.1
+
+    X = generate_synthetic_data(
+        n_features=n_features,
+        n_dimensions=n_dimensions,
+        n_samples=500,
+    ).X
+
+    model1 = SparseAutoencoder(
+        n_dimensions=n_dimensions,
+        n_features=n_features,
+    )
+
+    model2 = copy.deepcopy(model1)
+
+    history_large = train_sparse_autoencoder(
+        model=model1,
+        X=X,
+        l1_coefficient=l1_coefficient_large,
+        n_epochs=5,
+    )
+
+    history_small = train_sparse_autoencoder(
+        model=model2,
+        X=X,
+        l1_coefficient=l1_coefficient_small,
+        n_epochs=5,
+    )
+
+    assert history_large[-1].l1_norm < history_small[-1].l1_norm
