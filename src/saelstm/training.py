@@ -32,7 +32,7 @@ def make_batches(
 ) -> tuple[Tensor, ...]:
     """Return the samples in random order, split into batches."""
 
-    order = torch.randperm(X.shape[0], generator=generator)
+    order = torch.randperm(len(X), generator=generator)
     X_shuffled = X[order]
     batches = torch.split(X_shuffled, batch_size)
 
@@ -49,12 +49,12 @@ def train_step(
     """Update the model once on one batch and return its losses."""
 
     output = model(batch)
-    optimizer.zero_grad()
     losses = sparse_autoencoder_loss(
         x=batch,
         output=output,
         l1_coefficient=l1_coefficient,
     )
+    optimizer.zero_grad()
     losses.total_loss.backward()
     optimizer.step()
     model.normalize_decoder()
@@ -67,8 +67,8 @@ def train_epoch(
     model: SparseAutoencoder,
     optimizer: torch.optim.Optimizer,
     X: Tensor,
-    batch_size: int,
     l1_coefficient: float,
+    batch_size: int,
     generator: torch.Generator,
 ) -> EpochMetrics:
     """Train the model on every sample once and return the average losses."""
@@ -156,6 +156,9 @@ def train_sparse_autoencoder(
     generator = torch.Generator().manual_seed(seed)
     optimizer = torch.optim.Adam(model.parameters(), lr=learning_rate)
     history = []
+
+    # train_step normalizes the decoder only after the update,
+    # so normalize it once before the first step.
     model.normalize_decoder()
 
     for _ in range(n_epochs):
@@ -163,8 +166,8 @@ def train_sparse_autoencoder(
             model=model,
             optimizer=optimizer,
             X=X,
-            batch_size=batch_size,
             l1_coefficient=l1_coefficient,
+            batch_size=batch_size,
             generator=generator,
         )
         history.append(metrics)
