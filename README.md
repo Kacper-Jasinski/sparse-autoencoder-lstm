@@ -19,9 +19,15 @@ sparse-autoencoder-lstm/
 │
 ├── src/
 │   └── saelstm/
+│       ├── autoencoder.py  # Sparse autoencoder class and its loss function
+│       ├── synthetic.py    # Synthetic data with known features
+│       └── training.py     # Training of the sparse autoencoder
 │
 ├── tests/
-│   └── test_installation.py
+│   ├── test_autoencoder.py
+│   ├── test_installation.py
+│   ├── test_synthetic.py
+│   └── test_training.py
 │
 └── pyproject.toml
 ```
