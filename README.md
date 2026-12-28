@@ -47,13 +47,14 @@ Training changes the model weights in place and returns the history: the average
 
 | Symbol | Meaning | Role | Shape |
 |---|---|---|---|
-| `F` | Feature directions | Ground truth | `(n_features, n_dimensions)` |
+| `F` | Feature directions, one per row | Ground truth | `(n_features, n_dimensions)` |
 | `C` | Sparse true latents | Ground truth | `(n_samples, n_features)` |
 | `X` | Data samples, `X = C @ F` | Model input | `(n_samples, n_dimensions)` |
 | `z` | Sparse latents | Model output | `(n_samples, n_features)` |
 | `x_hat` | Reconstructed input | Model output | `(n_samples, n_dimensions)` |
+| `decoder.weight` | Learned feature directions, one per column | Model weights | `(n_dimensions, n_features)` |
 
-> `n_features` can differ between `C` and `z`.
+> `n_features` can differ between the data (`F`, `C`) and the model (`z`, `decoder.weight`).
 
 ## Installation
 
