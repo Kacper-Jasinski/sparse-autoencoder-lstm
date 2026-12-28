@@ -8,7 +8,7 @@ from saelstm.autoencoder import (
 
 
 def test_sparse_autoencoder_output_shapes():
-    """h and x_hat must have the documented shapes."""
+    """z and x_hat must have the documented shapes."""
 
     torch.manual_seed(0)
     generator = torch.Generator().manual_seed(0)
@@ -25,12 +25,12 @@ def test_sparse_autoencoder_output_shapes():
     x = torch.randn(n_samples, n_dimensions, generator=generator)
     output = model(x)
 
-    assert output.h.shape == (n_samples, n_features)
+    assert output.z.shape == (n_samples, n_features)
     assert output.x_hat.shape == (n_samples, n_dimensions)
 
 
-def test_sparse_autoencoder_code_is_non_negative():
-    """The code h must be non-negative for any input."""
+def test_sparse_autoencoder_latents_are_non_negative():
+    """Latents z must be non-negative for any input."""
 
     torch.manual_seed(0)
     generator = torch.Generator().manual_seed(0)
@@ -47,7 +47,7 @@ def test_sparse_autoencoder_code_is_non_negative():
     x = torch.randn(n_samples, n_dimensions, generator=generator)
     output = model(x)
 
-    assert (output.h >= 0).all()
+    assert (output.z >= 0).all()
 
 
 def test_sparse_autoencoder_loss_matches_manual_computation():
@@ -55,8 +55,8 @@ def test_sparse_autoencoder_loss_matches_manual_computation():
 
     x = torch.tensor([[1.0, 2.0, 0.0], [0.0, 1.0, 1.0]])
     x_hat = torch.tensor([[1.0, 0.0, 0.0], [0.0, 0.0, 1.0]])
-    h = torch.tensor([[1.0, 0.0, 2.0, 0.0], [0.0, 0.0, 0.0, 3.0]])
-    output = SparseAutoencoderOutput(h=h, x_hat=x_hat)
+    z = torch.tensor([[1.0, 0.0, 2.0, 0.0], [0.0, 0.0, 0.0, 3.0]])
+    output = SparseAutoencoderOutput(z=z, x_hat=x_hat)
 
     losses = sparse_autoencoder_loss(
         x=x,

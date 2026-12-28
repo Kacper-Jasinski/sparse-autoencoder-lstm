@@ -17,7 +17,7 @@ class EpochMetrics(NamedTuple):
 
     Attributes:
         reconstruction_loss: Mean squared reconstruction error per sample.
-        l1_norm: Mean L1 norm of h per sample, without l1_coefficient.
+        l1_norm: Mean L1 norm of z per sample, without l1_coefficient.
     """
 
     reconstruction_loss: float

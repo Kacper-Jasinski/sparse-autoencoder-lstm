@@ -324,7 +324,7 @@ def test_train_step_clears_old_gradients():
 
 
 def test_train_sparse_autoencoder_larger_l1_coefficient_lowers_l1_norm():
-    """A larger l1_coefficient must give a smaller L1 norm of h."""
+    """A larger l1_coefficient must give a smaller L1 norm of z."""
 
     torch.manual_seed(0)
     n_dimensions = 8
