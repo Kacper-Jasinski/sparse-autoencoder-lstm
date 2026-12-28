@@ -84,4 +84,6 @@ pytest
 
 ## Status
 
-Project setup and installation tests completed.
+The sparse autoencoder can be trained on synthetic data with known features.
+The next step is to check whether it recovers those features.
+After that, it will be applied to the LSTM language model.
