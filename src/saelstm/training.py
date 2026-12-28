@@ -105,7 +105,7 @@ def train_sparse_autoencoder(
     *,
     model: SparseAutoencoder,
     X: Tensor,
-    l1_coefficient: float = 0.3,
+    l1_coefficient: float,
     learning_rate: float = 0.01,
     n_epochs: int = 60,
     batch_size: int = 256,

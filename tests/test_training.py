@@ -204,9 +204,9 @@ def test_train_sparse_autoencoder_keeps_global_rng_state():
 @pytest.mark.parametrize(
     "invalid_params",
     [
-        {"n_epochs": 0},
-        {"batch_size": 0},
-        {"learning_rate": 0.0},
+        {"n_epochs": 0, "l1_coefficient": 0.3},
+        {"batch_size": 0, "l1_coefficient": 0.3},
+        {"learning_rate": 0.0, "l1_coefficient": 0.3},
         {"l1_coefficient": -0.1},
     ],
 )
