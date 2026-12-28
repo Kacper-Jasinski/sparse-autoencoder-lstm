@@ -12,7 +12,7 @@ class SyntheticData(NamedTuple):
 
     Attributes:
         F: Feature directions with unit length, shape (n_features, n_dimensions).
-        C: Sparse feature weights, shape (n_samples, n_features).
+        C: Sparse true latents, shape (n_samples, n_features).
         X: Data samples, shape (n_samples, n_dimensions).
     """
 
@@ -63,18 +63,18 @@ def make_active_mask(
     return permutation < counts.unsqueeze(1)
 
 
-def sample_weights(
+def make_sparse_latents(
     mask: Tensor,
     generator: torch.Generator
 ) -> Tensor:
-    """Return feature weights, shape (n_samples, n_features).
+    """Return latents, shape (n_samples, n_features).
 
-    Weights are in (0, 1] for active features and 0 for inactive ones.
+    Latents are in (0, 1] for active features and 0 for inactive ones.
     """
 
     # torch.rand returns values in [0, 1), so flip to get (0, 1]
-    weights = 1 - torch.rand(mask.shape, generator=generator)
-    return weights * mask
+    latents = 1 - torch.rand(mask.shape, generator=generator)
+    return latents * mask
 
 
 def generate_synthetic_data(
@@ -97,7 +97,7 @@ def generate_synthetic_data(
         seed: Seed of the local random generator for reproducibility.
 
     Returns:
-        Feature directions F, sparse weights C, and samples X = C @ F.
+        Feature directions F, sparse true latents C, and samples X = C @ F.
 
     Raises:
         ValueError: If any size or active feature range is invalid.
@@ -135,7 +135,7 @@ def generate_synthetic_data(
         generator=generator
     )
 
-    C = sample_weights(
+    C = make_sparse_latents(
         mask=mask,
         generator=generator
     )

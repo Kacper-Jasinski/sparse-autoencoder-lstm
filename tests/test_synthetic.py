@@ -5,7 +5,7 @@ from saelstm.synthetic import (
     make_directions,
     sample_active_counts,
     make_active_mask,
-    sample_weights,
+    make_sparse_latents,
     generate_synthetic_data,
 )
 
@@ -68,8 +68,8 @@ def test_make_active_mask_matches_counts():
     assert mask.sum(dim=1).tolist() == counts.tolist()
 
 
-def test_sample_weights_positive_only_where_active():
-    """Active features must have positive weights, all others must be zero."""
+def test_make_sparse_latents_positive_only_where_active():
+    """Active features must have positive latents, all others must be zero."""
 
     generator = torch.Generator().manual_seed(0)
     mask = torch.tensor([
@@ -77,7 +77,7 @@ def test_sample_weights_positive_only_where_active():
         [False, True, True],
     ])
 
-    C = sample_weights(
+    C = make_sparse_latents(
         mask=mask,
         generator=generator
     )
