@@ -235,7 +235,7 @@ def test_train_sparse_autoencoder_rejects_invalid_params(invalid_params):
         )
 
 
-def test_train_sparse_autoencoder_history_matches_loss_on_all_samples():
+def test_train_sparse_autoencoder_history_matches_losses_on_all_samples():
     """The history must match the losses computed on all samples at once."""
 
     torch.manual_seed(0)
@@ -267,15 +267,15 @@ def test_train_sparse_autoencoder_history_matches_loss_on_all_samples():
     )
 
     # Must stay after training, so the decoder is normalized first
-    losses = sparse_autoencoder_loss(
+    expected = sparse_autoencoder_loss(
         x=X,
         output=model(X),
         l1_coefficient=l1_coefficient,
     )
 
     assert len(history) == n_epochs
-    torch.testing.assert_close(torch.tensor(history[0].reconstruction_loss), losses.reconstruction_loss)
-    torch.testing.assert_close(torch.tensor(history[0].l1_norm), losses.l1_norm)
+    torch.testing.assert_close(torch.tensor(history[0].reconstruction_loss), expected.reconstruction_loss)
+    torch.testing.assert_close(torch.tensor(history[0].l1_norm), expected.l1_norm)
 
 
 def test_train_step_clears_old_gradients():

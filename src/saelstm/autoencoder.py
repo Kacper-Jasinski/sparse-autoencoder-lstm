@@ -93,8 +93,8 @@ class SparseAutoencoder(nn.Module):
             self.decoder.weight.copy_(normalized_weight)
 
 
-class SparseAutoencoderLoss(NamedTuple):
-    """Loss of the sparse autoencoder and its two parts.
+class SparseAutoencoderLosses(NamedTuple):
+    """Losses of the sparse autoencoder.
 
     Attributes:
         total_loss: Value to minimize, shape ().
@@ -112,10 +112,10 @@ def sparse_autoencoder_loss(
     x: Tensor,
     output: SparseAutoencoderOutput,
     l1_coefficient: float,
-) -> SparseAutoencoderLoss:
-    """Return the sparse autoencoder loss.
+) -> SparseAutoencoderLosses:
+    """Return the sparse autoencoder losses.
 
-    The loss is the squared reconstruction error plus l1_coefficient
+    The total loss is the squared reconstruction error plus l1_coefficient
     times the L1 norm of z. Both parts are summed within each sample
     and averaged over samples.
 
@@ -125,7 +125,7 @@ def sparse_autoencoder_loss(
         l1_coefficient: Weight of the sparsity penalty.
 
     Returns:
-        The loss and its two parts, each as a tensor of shape ().
+        The losses, each as a tensor of shape ().
     """
 
     squared_error = (x - output.x_hat) ** 2  # (n_samples, n_dimensions)
@@ -138,7 +138,7 @@ def sparse_autoencoder_loss(
 
     total_loss = reconstruction_loss + l1_loss
 
-    return SparseAutoencoderLoss(
+    return SparseAutoencoderLosses(
         total_loss=total_loss,
         reconstruction_loss=reconstruction_loss,
         l1_norm=l1_norm,
