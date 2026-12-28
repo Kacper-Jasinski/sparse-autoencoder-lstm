@@ -14,24 +14,35 @@ from saelstm.training import (
 )
 
 
-def test_train_sparse_autoencoder_lowers_loss():
-    """The loss on the training data must be lower after training."""
+def make_data_and_model(
+    *,
+    n_samples,
+):
+    """Return training data and a new model, using a fixed seed."""
 
     torch.manual_seed(0)
     n_dimensions = 8
     n_features = 20
-    l1_coefficient = 0.3
 
     X = generate_synthetic_data(
         n_features=n_features,
         n_dimensions=n_dimensions,
-        n_samples=500,
+        n_samples=n_samples,
     ).X
 
     model = SparseAutoencoder(
         n_dimensions=n_dimensions,
         n_features=n_features,
     )
+
+    return X, model
+
+
+def test_train_sparse_autoencoder_lowers_loss():
+    """The loss on the training data must be lower after training."""
+
+    l1_coefficient = 0.3
+    X, model = make_data_and_model(n_samples=500)
 
     loss_before = sparse_autoencoder_loss(
         x=X,
@@ -58,21 +69,8 @@ def test_train_sparse_autoencoder_lowers_loss():
 def test_train_sparse_autoencoder_keeps_unit_length_decoder_columns():
     """Each decoder column must have unit length after training."""
 
-    torch.manual_seed(0)
-    n_dimensions = 8
-    n_features = 20
     l1_coefficient = 0.3
-
-    X = generate_synthetic_data(
-        n_features=n_features,
-        n_dimensions=n_dimensions,
-        n_samples=500,
-    ).X
-
-    model = SparseAutoencoder(
-        n_dimensions=n_dimensions,
-        n_features=n_features,
-    )
+    X, model = make_data_and_model(n_samples=500)
 
     train_sparse_autoencoder(
         model=model,
@@ -83,28 +81,15 @@ def test_train_sparse_autoencoder_keeps_unit_length_decoder_columns():
 
     column_lengths = torch.linalg.vector_norm(model.decoder.weight, dim=0)
 
-    torch.testing.assert_close(column_lengths, torch.ones(n_features))
+    torch.testing.assert_close(column_lengths, torch.ones_like(column_lengths))
 
 
 def test_train_sparse_autoencoder_same_seed_gives_same_weights():
     """The same seed must give identical weights."""
 
-    torch.manual_seed(0)
-    n_dimensions = 8
-    n_features = 20
     l1_coefficient = 0.3
     seed = 1
-
-    X = generate_synthetic_data(
-        n_features=n_features,
-        n_dimensions=n_dimensions,
-        n_samples=500,
-    ).X
-
-    model1 = SparseAutoencoder(
-        n_dimensions=n_dimensions,
-        n_features=n_features,
-    )
+    X, model1 = make_data_and_model(n_samples=500)
 
     model2 = copy.deepcopy(model1)
 
@@ -131,23 +116,10 @@ def test_train_sparse_autoencoder_same_seed_gives_same_weights():
 def test_train_sparse_autoencoder_different_seed_gives_different_weights():
     """Different seeds must give different weights."""
 
-    torch.manual_seed(0)
-    n_dimensions = 8
-    n_features = 20
     l1_coefficient = 0.3
     seed1 = 1
     seed2 = 2
-
-    X = generate_synthetic_data(
-        n_features=n_features,
-        n_dimensions=n_dimensions,
-        n_samples=500,
-    ).X
-
-    model1 = SparseAutoencoder(
-        n_dimensions=n_dimensions,
-        n_features=n_features,
-    )
+    X, model1 = make_data_and_model(n_samples=500)
 
     model2 = copy.deepcopy(model1)
 
@@ -174,20 +146,8 @@ def test_train_sparse_autoencoder_different_seed_gives_different_weights():
 def test_train_sparse_autoencoder_keeps_global_rng_state():
     """Training must not change the global random generator state."""
 
-    n_dimensions = 8
-    n_features = 20
     l1_coefficient = 0.3
-
-    X = generate_synthetic_data(
-        n_features=n_features,
-        n_dimensions=n_dimensions,
-        n_samples=500,
-    ).X
-
-    model = SparseAutoencoder(
-        n_dimensions=n_dimensions,
-        n_features=n_features,
-    )
+    X, model = make_data_and_model(n_samples=500)
 
     state_before = torch.get_rng_state()
 
@@ -204,28 +164,16 @@ def test_train_sparse_autoencoder_keeps_global_rng_state():
 @pytest.mark.parametrize(
     "invalid_params",
     [
-        {"n_epochs": 0},
-        {"batch_size": 0},
-        {"learning_rate": 0.0},
+        {"n_epochs": 0, "l1_coefficient": 0.3},
+        {"batch_size": 0, "l1_coefficient": 0.3},
+        {"learning_rate": 0.0, "l1_coefficient": 0.3},
         {"l1_coefficient": -0.1},
     ],
 )
 def test_train_sparse_autoencoder_rejects_invalid_params(invalid_params):
     """Invalid parameters must raise a ValueError."""
 
-    n_dimensions = 8
-    n_features = 20
-
-    X = generate_synthetic_data(
-        n_features=n_features,
-        n_dimensions=n_dimensions,
-        n_samples=10,
-    ).X
-
-    model = SparseAutoencoder(
-        n_dimensions=n_dimensions,
-        n_features=n_features,
-    )
+    X, model = make_data_and_model(n_samples=10)
 
     with pytest.raises(ValueError):
         train_sparse_autoencoder(
@@ -235,27 +183,14 @@ def test_train_sparse_autoencoder_rejects_invalid_params(invalid_params):
         )
 
 
-def test_train_sparse_autoencoder_history_matches_loss_on_all_samples():
+def test_train_sparse_autoencoder_history_matches_losses_on_all_samples():
     """The history must match the losses computed on all samples at once."""
 
-    torch.manual_seed(0)
-    n_dimensions = 8
-    n_features = 20
     l1_coefficient = 0.3
     learning_rate = 1e-12
     n_epochs = 5
     batch_size = 4
-
-    X = generate_synthetic_data(
-        n_features=n_features,
-        n_dimensions=n_dimensions,
-        n_samples=10,
-    ).X
-
-    model = SparseAutoencoder(
-        n_dimensions=n_dimensions,
-        n_features=n_features,
-    )
+    X, model = make_data_and_model(n_samples=10)
 
     history = train_sparse_autoencoder(
         model=model,
@@ -267,36 +202,26 @@ def test_train_sparse_autoencoder_history_matches_loss_on_all_samples():
     )
 
     # Must stay after training, so the decoder is normalized first
-    losses = sparse_autoencoder_loss(
+    expected = sparse_autoencoder_loss(
         x=X,
         output=model(X),
         l1_coefficient=l1_coefficient,
     )
 
     assert len(history) == n_epochs
-    torch.testing.assert_close(torch.tensor(history[0].reconstruction_loss), losses.reconstruction_loss)
-    torch.testing.assert_close(torch.tensor(history[0].l1_norm), losses.l1_norm)
+    torch.testing.assert_close(
+        torch.tensor(history[0].reconstruction_loss),
+        expected.reconstruction_loss,
+    )
+    torch.testing.assert_close(torch.tensor(history[0].l1_norm), expected.l1_norm)
 
 
 def test_train_step_clears_old_gradients():
     """Each step must clear the gradients left by the previous step."""
 
-    torch.manual_seed(0)
-    n_dimensions = 8
-    n_features = 20
     l1_coefficient = 0.3
     learning_rate = 1e-12
-
-    X = generate_synthetic_data(
-        n_features=n_features,
-        n_dimensions=n_dimensions,
-        n_samples=10,
-    ).X
-
-    model = SparseAutoencoder(
-        n_dimensions=n_dimensions,
-        n_features=n_features,
-    )
+    X, model = make_data_and_model(n_samples=10)
 
     optimizer = torch.optim.Adam(model.parameters(), lr=learning_rate)
 
@@ -324,24 +249,11 @@ def test_train_step_clears_old_gradients():
 
 
 def test_train_sparse_autoencoder_larger_l1_coefficient_lowers_l1_norm():
-    """A larger l1_coefficient must give a smaller L1 norm of h."""
+    """A larger l1_coefficient must give a smaller L1 norm of z."""
 
-    torch.manual_seed(0)
-    n_dimensions = 8
-    n_features = 20
     l1_coefficient_large = 1.0
     l1_coefficient_small = 0.1
-
-    X = generate_synthetic_data(
-        n_features=n_features,
-        n_dimensions=n_dimensions,
-        n_samples=500,
-    ).X
-
-    model_large_l1 = SparseAutoencoder(
-        n_dimensions=n_dimensions,
-        n_features=n_features,
-    )
+    X, model_large_l1 = make_data_and_model(n_samples=500)
 
     model_small_l1 = copy.deepcopy(model_large_l1)
 
