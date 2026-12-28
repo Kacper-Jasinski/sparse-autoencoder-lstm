@@ -32,6 +32,17 @@ sparse-autoencoder-lstm/
 └── pyproject.toml
 ```
 
+## Overview
+
+```mermaid
+flowchart LR
+    data[generate_synthetic_data] -- X --> train[train_sparse_autoencoder]
+    model[SparseAutoencoder] -- model --> train
+    train --> history[history]
+```
+
+Training changes the model weights in place and returns the history: the average losses of each epoch.
+
 ## Installation
 
 ```bash
