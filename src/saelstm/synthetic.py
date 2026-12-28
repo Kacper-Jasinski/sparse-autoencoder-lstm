@@ -71,7 +71,7 @@ def make_sparse_latents(
     mask: Tensor,
     generator: torch.Generator,
 ) -> Tensor:
-    """Return latents, shape (n_samples, n_features).
+    """Return sparse true latents, shape (n_samples, n_features).
 
     Latents are in (0, 1] for active features and 0 for inactive ones.
     """
