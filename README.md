@@ -19,12 +19,42 @@ sparse-autoencoder-lstm/
 │
 ├── src/
 │   └── saelstm/
+│       ├── autoencoder.py  # Sparse autoencoder class and its loss function
+│       ├── synthetic.py    # Synthetic data with known features
+│       └── training.py     # Training of the sparse autoencoder
 │
 ├── tests/
-│   └── test_installation.py
+│   ├── test_autoencoder.py
+│   ├── test_installation.py
+│   ├── test_synthetic.py
+│   └── test_training.py
 │
 └── pyproject.toml
 ```
+
+## Overview
+
+```mermaid
+flowchart LR
+    data[generate_synthetic_data] -- X --> train[train_sparse_autoencoder]
+    model[SparseAutoencoder] -- model --> train
+    train --> history[history]
+```
+
+Training changes the model weights in place and returns the history: the average losses of each epoch.
+
+## Notation
+
+| Symbol | Meaning | Role | Shape |
+|---|---|---|---|
+| `F` | Feature directions, one per row | Ground truth | `(n_features, n_dimensions)` |
+| `C` | Sparse true latents | Ground truth | `(n_samples, n_features)` |
+| `X` | Data samples, `X = C @ F` | Model input | `(n_samples, n_dimensions)` |
+| `z` | Sparse latents | Model output | `(n_samples, n_features)` |
+| `x_hat` | Reconstructed input | Model output | `(n_samples, n_dimensions)` |
+| `decoder.weight` | Learned feature directions, one per column | Model weights | `(n_dimensions, n_features)` |
+
+> `n_features` can differ between the data (`F`, `C`) and the model (`z`, `decoder.weight`).
 
 ## Installation
 
@@ -55,4 +85,6 @@ pytest
 
 ## Status
 
-Project setup and installation tests completed.
+The sparse autoencoder can be trained on synthetic data with known features.
+The next step is to check whether it recovers those features.
+After that, it will be applied to the LSTM language model.

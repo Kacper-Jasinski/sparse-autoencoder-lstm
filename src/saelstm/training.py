@@ -15,8 +15,12 @@ from saelstm.autoencoder import (
 class EpochMetrics(NamedTuple):
     """Losses averaged over all samples in one epoch.
 
+    Losses are collected during the epoch, while the weights change,
+    so they can differ from the losses of the model after that epoch.
+
     Attributes:
-        reconstruction_loss: Mean squared reconstruction error per sample.
+        reconstruction_loss: Squared reconstruction error, summed over dimensions
+            and averaged over samples.
         l1_norm: Mean L1 norm of z per sample, without l1_coefficient.
     """
 
