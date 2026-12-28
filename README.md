@@ -43,6 +43,18 @@ flowchart LR
 
 Training changes the model weights in place and returns the history: the average losses of each epoch.
 
+## Notation
+
+| Symbol | Meaning | Role | Shape |
+|---|---|---|---|
+| `F` | Feature directions | Ground truth | `(n_features, n_dimensions)` |
+| `C` | Sparse true latents | Ground truth | `(n_samples, n_features)` |
+| `X` | Data samples, `X = C @ F` | Model input | `(n_samples, n_dimensions)` |
+| `z` | Sparse latents | Model output | `(n_samples, n_features)` |
+| `x_hat` | Reconstructed input | Model output | `(n_samples, n_dimensions)` |
+
+> `n_features` can differ between `C` and `z`.
+
 ## Installation
 
 ```bash
