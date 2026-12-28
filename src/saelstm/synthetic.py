@@ -22,21 +22,23 @@ class SyntheticData(NamedTuple):
 
 
 def make_directions(
+    *,
     n_features: int,
     n_dimensions: int,
-    generator: torch.Generator
+    generator: torch.Generator,
 ) -> Tensor:
-    """Return random unit-length feature directions, shape (n_features, n_dimensions)."""
+    """Return random unit-length directions, shape (n_features, n_dimensions)."""
 
     directions = torch.randn(n_features, n_dimensions, generator=generator)
     return normalize(directions, dim=1)
 
 
 def sample_active_counts(
+    *,
     n_samples: int,
     min_active: int,
     max_active: int,
-    generator: torch.Generator
+    generator: torch.Generator,
 ) -> Tensor:
     """Return the number of active features per sample, shape (n_samples,)."""
 
@@ -44,14 +46,15 @@ def sample_active_counts(
         min_active,
         max_active + 1,
         size=(n_samples,),
-        generator=generator
+        generator=generator,
     )
 
 
 def make_active_mask(
+    *,
     counts: Tensor,
     n_features: int,
-    generator: torch.Generator
+    generator: torch.Generator,
 ) -> Tensor:
     """Return a boolean mask of active features, shape (n_samples, n_features)."""
 
@@ -64,8 +67,9 @@ def make_active_mask(
 
 
 def make_sparse_latents(
+    *,
     mask: Tensor,
-    generator: torch.Generator
+    generator: torch.Generator,
 ) -> Tensor:
     """Return latents, shape (n_samples, n_features).
 
@@ -111,7 +115,8 @@ def generate_synthetic_data(
     if not 1 <= min_active <= max_active <= n_features:
         raise ValueError(
             "expected 1 <= min_active <= max_active <= n_features, "
-            f"got min_active={min_active}, max_active={max_active}, n_features={n_features}"
+            f"got min_active={min_active}, max_active={max_active}, "
+            f"n_features={n_features}"
         )
 
     generator = torch.Generator().manual_seed(seed)
@@ -119,25 +124,25 @@ def generate_synthetic_data(
     F = make_directions(
         n_features=n_features,
         n_dimensions=n_dimensions,
-        generator=generator
+        generator=generator,
     )
 
     counts = sample_active_counts(
         n_samples=n_samples,
         min_active=min_active,
         max_active=max_active,
-        generator=generator
+        generator=generator,
     )
 
     mask = make_active_mask(
         counts=counts,
         n_features=n_features,
-        generator=generator
+        generator=generator,
     )
 
     C = make_sparse_latents(
         mask=mask,
-        generator=generator
+        generator=generator,
     )
 
     return SyntheticData(F=F, C=C, X=C @ F)

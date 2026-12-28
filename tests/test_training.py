@@ -274,7 +274,10 @@ def test_train_sparse_autoencoder_history_matches_losses_on_all_samples():
     )
 
     assert len(history) == n_epochs
-    torch.testing.assert_close(torch.tensor(history[0].reconstruction_loss), expected.reconstruction_loss)
+    torch.testing.assert_close(
+        torch.tensor(history[0].reconstruction_loss),
+        expected.reconstruction_loss,
+    )
     torch.testing.assert_close(torch.tensor(history[0].l1_norm), expected.l1_norm)
 
 

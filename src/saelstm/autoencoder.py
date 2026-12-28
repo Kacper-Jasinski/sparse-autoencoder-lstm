@@ -3,8 +3,10 @@
 from typing import NamedTuple
 
 import torch
-from torch import nn
-from torch import Tensor
+from torch import (
+    nn,
+    Tensor,
+)
 from torch.nn.functional import normalize
 
 
@@ -82,7 +84,7 @@ class SparseAutoencoder(nn.Module):
         return SparseAutoencoderOutput(z=z, x_hat=x_hat)
 
     def normalize_decoder(self) -> None:
-        """Rescale each column of the decoder weight to length 1.
+        """Rescale each column of the decoder weight to unit length.
 
         Without this, the model could make z smaller and the decoder weight
         larger, which lowers the L1 penalty without making z sparser.

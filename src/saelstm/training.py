@@ -137,20 +137,20 @@ def train_sparse_autoencoder(
 
     if n_epochs < 1 or batch_size < 1:
         raise ValueError(
-            "n_epochs and batch_size must be positive integers. "
-            f"Got n_epochs={n_epochs}, batch_size={batch_size}"
+            "n_epochs and batch_size must be positive integers, "
+            f"got n_epochs={n_epochs}, batch_size={batch_size}"
         )
 
     if learning_rate <= 0:
         raise ValueError(
-            "learning_rate must be positive. "
-            f"Got learning_rate={learning_rate}"
+            "learning_rate must be positive, "
+            f"got learning_rate={learning_rate}"
         )
 
     if l1_coefficient < 0:
         raise ValueError(
-            "l1_coefficient must be non-negative. "
-            f"Got l1_coefficient={l1_coefficient}"
+            "l1_coefficient must be non-negative, "
+            f"got l1_coefficient={l1_coefficient}"
         )
 
     generator = torch.Generator().manual_seed(seed)
