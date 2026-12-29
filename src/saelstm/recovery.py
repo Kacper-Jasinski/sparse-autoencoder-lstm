@@ -41,3 +41,15 @@ def match_features(
     best_cosines, best_neurons = cosines.max(dim=1)
 
     return FeatureMatches(best_cosines=best_cosines, best_neurons=best_neurons)
+
+
+def count_recovered_features(
+    *,
+    best_cosines: Tensor,
+    threshold: float,
+) -> int:
+    """Return the number of features with best cosine above the threshold."""
+
+    is_recovered = best_cosines > threshold
+
+    return is_recovered.sum().item()
