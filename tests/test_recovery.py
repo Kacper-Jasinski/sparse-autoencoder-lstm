@@ -74,3 +74,17 @@ def test_match_features_returns_one_match_per_feature():
 
     assert matches.best_cosines.shape == (n_features,)
     assert matches.best_neurons.shape == (n_features,)
+
+
+def test_count_recovered_features_counts_only_values_above_threshold():
+    """Only features with best cosine above the threshold must be counted."""
+
+    best_cosines = torch.tensor([0.96, 0.96, 0.352])
+    threshold = 0.9
+
+    n_recovered = count_recovered_features(
+        best_cosines=best_cosines,
+        threshold=threshold,
+    )
+
+    assert n_recovered == 2
