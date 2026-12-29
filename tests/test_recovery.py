@@ -4,6 +4,7 @@ from saelstm.recovery import (
     match_features,
     count_recovered_features,
 )
+from saelstm.synthetic import make_directions
 
 
 def test_match_features_matches_manual_computation():
@@ -47,3 +48,29 @@ def test_match_features_finds_reordered_features():
 
     assert n_recovered == 3
     assert matches.best_neurons.tolist() == expected_neurons.tolist()
+
+
+def test_match_features_returns_one_match_per_feature():
+    """The result must have one value per feature, not per neuron."""
+
+    generator = torch.Generator().manual_seed(0)
+    n_features = 3
+    n_neurons = 5
+    n_dimensions = 2
+
+    F = make_directions(
+        n_features=n_features,
+        n_dimensions=n_dimensions,
+        generator=generator,
+    )
+
+    decoder_weight = make_directions(
+        n_features=n_neurons,
+        n_dimensions=n_dimensions,
+        generator=generator,
+    ).T
+
+    matches = match_features(F=F, decoder_weight=decoder_weight)
+
+    assert matches.best_cosines.shape == (n_features,)
+    assert matches.best_neurons.shape == (n_features,)
