@@ -3,6 +3,7 @@
 from typing import NamedTuple
 
 from torch import Tensor
+from torch.nn.functional import normalize
 
 
 class FeatureMatches(NamedTuple):
@@ -32,13 +33,15 @@ def match_features(
     Args:
         F: Feature directions with unit length, shape (n_features, n_dimensions).
         decoder_weight: Learned feature directions, one per column,
-            shape (n_dimensions, n_neurons). Each column must have unit length.
+            shape (n_dimensions, n_neurons). Columns can have any length
+            and are normalized inside the function.
 
     Returns:
         The best cosine similarity and neuron index for each feature.
     """
 
-    cosines = F @ decoder_weight.detach()  # (n_features, n_neurons)
+    decoder_directions = normalize(decoder_weight, dim=0)
+    cosines = F @ decoder_directions.detach()  # (n_features, n_neurons)
 
     best_cosines, best_neurons = cosines.max(dim=1)
 
