@@ -88,3 +88,24 @@ def test_count_recovered_features_counts_only_values_above_threshold():
     )
 
     assert n_recovered == 2
+
+
+def test_match_features_ignores_decoder_column_length():
+    """Scaling decoder columns must not change the best cosines or the best neurons."""
+
+    F = torch.tensor([[1, 0],
+                      [0, 1],
+                      [-0.8, 0.6]])
+
+    decoder_weight = torch.tensor([[0.28, 0.96, 0.6],
+                                   [0.96, 0.28, 0.8]])
+
+    expected_cosines = torch.tensor([0.96, 0.96, 0.352])
+    expected_neurons = torch.tensor([1, 0, 0])
+
+    scales = torch.tensor([2, 0.3, 5])
+
+    matches = match_features(F=F, decoder_weight=decoder_weight * scales)
+
+    torch.testing.assert_close(matches.best_cosines, expected_cosines)
+    assert matches.best_neurons.tolist() == expected_neurons.tolist()
