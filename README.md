@@ -92,5 +92,5 @@ pytest
 
 The sparse autoencoder can be trained on synthetic data with known features.
 In a first run it recovered 10 of 20 features at a cosine similarity threshold of 0.9.
-The next step is to plot the training history.
+The next step is to show how the decoder directions move toward the true features during training.
 After that, it will be applied to the LSTM language model.
