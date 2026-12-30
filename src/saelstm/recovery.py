@@ -10,6 +10,8 @@ class FeatureMatches(NamedTuple):
 
     A feature that the model did not recover also gets a neuron,
     so check best_cosines before using best_neurons.
+    Two features can share the same neuron. If both cosines are high,
+    the neuron is polysemantic and should not be named after one feature.
 
     Attributes:
         best_cosines: Highest cosine similarity of each feature, shape (n_features,).
