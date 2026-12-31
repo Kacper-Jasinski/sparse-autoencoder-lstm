@@ -1,4 +1,8 @@
-"""Plot how the decoder directions move toward the true features."""
+"""Plot how the decoder directions move toward the true features.
+
+Run the script from the repository root, because the plot is saved
+to a relative path, images/training_angles.png.
+"""
 
 import matplotlib.pyplot as plt
 import torch
