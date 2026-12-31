@@ -105,6 +105,39 @@ def train_epoch(
     )
 
 
+def check_training_params(
+    *,
+    l1_coefficient: float,
+    learning_rate: float,
+    n_epochs: int,
+    batch_size: int,
+) -> None:
+    """Check that the training parameters are valid.
+
+    Raises:
+        ValueError: If l1_coefficient, learning_rate, n_epochs
+            or batch_size is invalid.
+    """
+
+    if n_epochs < 1 or batch_size < 1:
+        raise ValueError(
+            "n_epochs and batch_size must be positive integers, "
+            f"got n_epochs={n_epochs}, batch_size={batch_size}"
+        )
+
+    if learning_rate <= 0:
+        raise ValueError(
+            "learning_rate must be positive, "
+            f"got learning_rate={learning_rate}"
+        )
+
+    if l1_coefficient < 0:
+        raise ValueError(
+            "l1_coefficient must be non-negative, "
+            f"got l1_coefficient={l1_coefficient}"
+        )
+
+
 def train_sparse_autoencoder(
     *,
     model: SparseAutoencoder,
@@ -139,23 +172,12 @@ def train_sparse_autoencoder(
             l1_coefficient is invalid.
     """
 
-    if n_epochs < 1 or batch_size < 1:
-        raise ValueError(
-            "n_epochs and batch_size must be positive integers, "
-            f"got n_epochs={n_epochs}, batch_size={batch_size}"
-        )
-
-    if learning_rate <= 0:
-        raise ValueError(
-            "learning_rate must be positive, "
-            f"got learning_rate={learning_rate}"
-        )
-
-    if l1_coefficient < 0:
-        raise ValueError(
-            "l1_coefficient must be non-negative, "
-            f"got l1_coefficient={l1_coefficient}"
-        )
+    check_training_params(
+        l1_coefficient=l1_coefficient,
+        learning_rate=learning_rate,
+        n_epochs=n_epochs,
+        batch_size=batch_size,
+    )
 
     generator = torch.Generator().manual_seed(seed)
     optimizer = torch.optim.Adam(model.parameters(), lr=learning_rate)
