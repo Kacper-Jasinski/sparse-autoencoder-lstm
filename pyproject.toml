@@ -25,6 +25,9 @@ Repository = "https://github.com/Kacper-Jasinski/sparse-autoencoder-lstm"
 dev = [
     "pytest",
 ]
+plot = [
+    "matplotlib",
+]
 
 [tool.setuptools]
 package-dir = {"" = "src"}
