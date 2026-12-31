@@ -1,5 +1,6 @@
 import copy
 
+import pytest
 import torch
 
 from saelstm.autoencoder import SparseAutoencoder
@@ -114,3 +115,29 @@ def test_record_decoder_snapshots_matches_train_sparse_autoencoder():
     )
 
     assert torch.equal(snapshots[-1], model_train.decoder.weight)
+
+
+
+@pytest.mark.parametrize(
+    "invalid_params",
+    [
+        {"n_epochs": 0, "l1_coefficient": 0.3},
+        {"batch_size": 0, "l1_coefficient": 0.3},
+        {"learning_rate": 0.0, "l1_coefficient": 0.3},
+        {"l1_coefficient": -0.1},
+    ],
+)
+def test_record_decoder_snapshots_rejects_invalid_params(invalid_params):
+    """Invalid parameters must raise a ValueError."""
+
+    n_dimensions = 2
+    n_neurons = 3
+
+    X, model = make_data_and_model(n_neurons=n_neurons, n_dimensions=n_dimensions)
+
+    with pytest.raises(ValueError):
+        record_decoder_snapshots(
+            model=model,
+            X=X,
+            **invalid_params,
+        )

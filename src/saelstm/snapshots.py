@@ -4,7 +4,10 @@ import torch
 from torch import Tensor
 
 from saelstm.autoencoder import SparseAutoencoder
-from saelstm.training import train_epoch
+from saelstm.training import (
+    check_training_params,
+    train_epoch,
+)
 
 
 def record_decoder_snapshots(
@@ -37,7 +40,18 @@ def record_decoder_snapshots(
         Decoder weights, shape (n_epochs + 1, n_dimensions, n_neurons).
         The first snapshot is taken before training,
         so there is one more than n_epochs.
+
+    Raises:
+        ValueError: If n_epochs, batch_size, learning_rate or
+            l1_coefficient is invalid.
     """
+
+    check_training_params(
+        l1_coefficient=l1_coefficient,
+        learning_rate=learning_rate,
+        n_epochs=n_epochs,
+        batch_size=batch_size,
+    )
 
     generator = torch.Generator().manual_seed(seed)
     optimizer = torch.optim.Adam(model.parameters(), lr=learning_rate)
