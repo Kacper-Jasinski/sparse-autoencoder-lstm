@@ -2,31 +2,46 @@ import copy
 
 import torch
 
-from saelstm.autoencoder import (
-    SparseAutoencoder,
-)
+from saelstm.autoencoder import SparseAutoencoder
 from saelstm.snapshots import record_decoder_snapshots
 from saelstm.training import train_sparse_autoencoder
 
 
-def test_record_decoder_snapshots_shape():
-    """Decoder snapshots must have the documented shape."""
+def make_data_and_model(
+    *,
+    n_dimensions: int,
+    n_neurons: int,
+):
+    """Return training data and a new model, using a fixed seed."""
 
     torch.manual_seed(0)
     generator = torch.Generator().manual_seed(0)
 
-    n_dimensions = 2
-    n_epochs = 4
-    n_neurons = 3
     n_samples = 50
-    l1_coefficient = 0.3
+
+    X = torch.randn(n_samples, n_dimensions, generator=generator)
 
     model = SparseAutoencoder(
         n_dimensions=n_dimensions,
         n_features=n_neurons,
     )
 
-    X = torch.randn(n_samples, n_dimensions, generator=generator)
+    return X, model
+
+
+def test_record_decoder_snapshots_shape():
+    """Decoder snapshots must have the documented shape."""
+
+    n_dimensions = 2
+    n_epochs = 4
+    n_neurons = 3
+    l1_coefficient = 0.3
+
+    X, model = make_data_and_model(
+        n_dimensions=n_dimensions,
+        n_neurons=n_neurons,
+    )
+
     snapshots = record_decoder_snapshots(
         model=model,
         X=X,
@@ -40,22 +55,16 @@ def test_record_decoder_snapshots_shape():
 def test_record_decoder_snapshots_change_during_training():
     """No earlier snapshot must be equal to the last one."""
 
-    torch.manual_seed(0)
-    generator = torch.Generator().manual_seed(0)
-
     n_dimensions = 2
     n_epochs = 4
     n_neurons = 3
-    n_samples = 50
     l1_coefficient = 0.3
 
-    model = SparseAutoencoder(
+    X, model = make_data_and_model(
         n_dimensions=n_dimensions,
-        n_features=n_neurons,
+        n_neurons=n_neurons,
     )
 
-
-    X = torch.randn(n_samples, n_dimensions, generator=generator)
     snapshots = record_decoder_snapshots(
         model=model,
         X=X,
@@ -70,25 +79,19 @@ def test_record_decoder_snapshots_change_during_training():
 def test_record_decoder_snapshots_matches_train_sparse_autoencoder():
     """Recording snapshots must not change the training result."""
 
-    torch.manual_seed(0)
-    generator = torch.Generator().manual_seed(0)
-
     batch_size = 16
     n_dimensions = 2
     n_epochs = 4
     n_neurons = 3
-    n_samples = 50
     l1_coefficient = 0.3
     learning_rate = 0.02
     seed = 1
 
-    model_record = SparseAutoencoder(
+    X, model_record = make_data_and_model(
         n_dimensions=n_dimensions,
-        n_features=n_neurons,
+        n_neurons=n_neurons,
     )
     model_train = copy.deepcopy(model_record)
-
-    X = torch.randn(n_samples, n_dimensions, generator=generator)
 
     snapshots = record_decoder_snapshots(
         model=model_record,
